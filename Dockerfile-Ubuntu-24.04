@@ -35,7 +35,10 @@ RUN echo "${USER} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${USER} && \
 # outside the container, on host directories, as docker volumes.
 ARG host_uid \
     host_gid
-RUN groupadd -g $host_gid nxp && \
+RUN if [ "$host_uid" = "1000" ]; then \
+        userdel -r ubuntu || true; \
+    fi && \
+    groupadd -g $host_gid nxp && \
     useradd -g $host_gid -m -s /bin/bash -u $host_uid $USER
 
 ARG DOCKER_WORKDIR
